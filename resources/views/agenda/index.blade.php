@@ -19,80 +19,56 @@
 
     <form method="GET" action="{{ route('agenda') }}" class="card card-body shadow-sm mb-4">
         <div class="row g-3 align-items-end">
-            <div class="col-12 col-md-5">
+            <div class="col-12 col-md-4">
                 <label class="form-label">Fecha</label>
-                <input type="date" name="fecha" value="{{ $fecha }}" class="form-control" required>
+                <input type="date" name="fecha" value="{{ $fecha ?? date('Y-m-d') }}" class="form-control" required>
             </div>
-            <div class="col-6 col-md-3 d-grid">
+            <div class="col-6 col-md-2 d-grid">
                 <button class="btn btn-outline-primary">Ver agenda</button>
             </div>
-            <div class="col-6 col-md-3 d-grid">
-                <a href="{{ route('agenda') }}" class="btn btn-outline-secondary">Hoy</a>
+            <div class="col-6 col-md-2 d-grid">
+                <a href="{{ route('agenda', ['fecha' => date('Y-m-d')]) }}" class="btn btn-outline-secondary">Hoy</a>
+            </div>
+            <div class="col-6 col-md-2 d-grid">
+                <a href="{{ route('agenda') }}" class="btn btn-outline-secondary">Todas</a>
+            </div>
+            <div class="col-6 col-md-2 d-grid">
+                <button type="button" class="btn btn-outline-secondary" onclick="window.location.reload()">
+                    <i class="bi bi-arrow-clockwise"></i> Actualizar
+                </button>
             </div>
         </div>
     </form>
 
-    <h5 class="mb-3">Citas del {{ date('d/m/Y', strtotime($fecha)) }}</h5>
+    @if ($fecha)
+        <h5 class="mb-3">Citas del {{ date('d/m/Y', strtotime($fecha)) }}</h5>
 
-    @if ($citas->isEmpty())
-        <div class="alert alert-info">No tienes citas para esta fecha.</div>
+        @if ($citas->isEmpty())
+            <div class="alert alert-info">No tienes citas para esta fecha.</div>
+        @else
+            @include('agenda._tabla', ['citas' => $citas, 'mostrarFecha' => false])
+        @endif
     @else
-        <div class="table-responsive">
-            <table class="table table-hover align-middle bg-white shadow-sm">
-                <thead>
-                    <tr>
-                        <th>Hora</th>
-                        <th>Paciente</th>
-                        <th>DNI</th>
-                        <th>Servicio</th>
-                        <th>Estado</th>
-                        <th>Acción</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($citas as $cita)
-                        <tr>
-                            <td>{{ substr($cita->hora, 0, 5) }}</td>
-                            <td>{{ $cita->paciente->nombres }} {{ $cita->paciente->apellidos }}</td>
-                            <td>{{ $cita->paciente->dni }}</td>
-                            <td>{{ $cita->servicio->nombre }}</td>
-                            <td>
-                                @php
-                                    $colores = [
-                                        'Programada'  => 'primary',
-                                        'En atención' => 'warning',
-                                        'Atendida'    => 'success',
-                                        'Cancelada'   => 'secondary',
-                                    ];
-                                @endphp
-                                <span class="badge text-bg-{{ $colores[$cita->estado] }}">{{ $cita->estado }}</span>
-                            </td>
-                            <td>
-                                @if ($cita->estado === 'Programada')
-                                    <form method="POST" action="{{ route('agenda.avanzar', $cita->id_cita) }}">
-                                        @csrf
-                                        <button class="btn btn-sm btn-primary">Iniciar atención</button>
-                                    </form>
-                                @elseif ($cita->estado === 'En atención')
-                                    <a href="{{ route('evaluaciones.crear', $cita->id_cita) }}"
-                                       class="btn btn-sm btn-success">Registrar evaluación</a>
-                                @elseif ($cita->estado === 'Atendida')
-                                    @if ($cita->pago)
-                                        <a href="{{ route('pagos.comprobante', $cita->id_cita) }}"
-                                           class="btn btn-sm btn-outline-success">Comprobante</a>
-                                    @else
-                                        <a href="{{ route('pagos.crear', $cita->id_cita) }}"
-                                           class="btn btn-sm btn-primary">Cobrar</a>
-                                    @endif
-                                @else
-                                    <span class="text-muted">—</span>
-                                @endif
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
+        <h5 class="mb-3">Hoy · {{ date('d/m/Y') }}</h5>
+        @if ($hoyCitas->isEmpty())
+            <div class="alert alert-info">No tienes citas para hoy.</div>
+        @else
+            @include('agenda._tabla', ['citas' => $hoyCitas, 'mostrarFecha' => false])
+        @endif
+
+        <h5 class="mb-3 mt-4">Próximas citas</h5>
+        @if ($proximas->isEmpty())
+            <div class="alert alert-info">No tienes citas futuras.</div>
+        @else
+            @include('agenda._tabla', ['citas' => $proximas, 'mostrarFecha' => true])
+        @endif
+
+        <h5 class="mb-3 mt-4">Citas pasadas</h5>
+        @if ($pasadas->isEmpty())
+            <div class="alert alert-info">No tienes citas pasadas.</div>
+        @else
+            @include('agenda._tabla', ['citas' => $pasadas, 'mostrarFecha' => true])
+        @endif
     @endif
 </div>
 @endsection

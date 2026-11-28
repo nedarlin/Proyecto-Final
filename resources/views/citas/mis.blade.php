@@ -67,7 +67,7 @@
                                     <span class="badge text-bg-{{ $colores[$cita->estado] }}">{{ $cita->estado }}</span>
                                 </td>
                                 <td class="text-nowrap">
-                                    <a href="{{ route('citas.mis', ['estado' => $filtro, 'ver' => $cita->id_cita]) }}"
+                                    <a href="{{ route('citas.mis', ['estado' => $filtro, 'ver' => $cita->id_cita]) }}#detalle"
                                        class="btn btn-sm btn-outline-secondary">Ver detalle</a>
 
                                     @if ($cita->estado === 'Programada')
@@ -91,7 +91,7 @@
         @endif
 
         @if ($detalle)
-            <div class="card card-body shadow-sm mt-3">
+            <div class="card card-body shadow-sm mt-3" id="detalle">
                 <h5>Detalle de la cita</h5>
                 <ul class="list-unstyled mb-0">
                     <li><strong>Especialidad:</strong> {{ $detalle->servicio->nombre }}</li>
@@ -103,6 +103,25 @@
                         <li><strong>Motivo de cancelación:</strong> {{ $detalle->motivo_cancelacion }}</li>
                     @endif
                 </ul>
+
+                @if ($detalle->estado === 'Atendida')
+                    <hr>
+                    <h5>Diagnóstico del odontólogo</h5>
+                    @if ($detalle->evaluacion)
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-1"><strong>Motivo de consulta:</strong> {!! nl2br(e($detalle->evaluacion->motivo_consulta)) !!}</li>
+                            @if ($detalle->evaluacion->hallazgos_clinicos)
+                                <li class="mb-1"><strong>Hallazgos clínicos:</strong> {!! nl2br(e($detalle->evaluacion->hallazgos_clinicos)) !!}</li>
+                            @endif
+                            <li class="mb-1"><strong>Diagnóstico:</strong> {!! nl2br(e($detalle->evaluacion->diagnostico)) !!}</li>
+                            @if ($detalle->evaluacion->tratamiento_sugerido)
+                                <li><strong>Tratamiento sugerido:</strong> {!! nl2br(e($detalle->evaluacion->tratamiento_sugerido)) !!}</li>
+                            @endif
+                        </ul>
+                    @else
+                        <p class="text-muted mb-0">El odontólogo aún no registró el diagnóstico de esta cita.</p>
+                    @endif
+                @endif
             </div>
         @endif
 

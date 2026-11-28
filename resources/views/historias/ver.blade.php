@@ -9,7 +9,7 @@
     @if (session('exito'))
         <div class="alert alert-success">{{ session('exito') }}</div>
     @endif
-}
+
     <div class="card card-body shadow-sm mb-4">
         <div class="row">
             <div class="col-md-6">

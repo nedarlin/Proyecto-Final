@@ -157,7 +157,7 @@ class CitaControlador extends Controller
 
         $detalle = null;
         if ($request->query('ver')) {
-            $detalle = Cita::with(['servicio', 'odontologo'])
+            $detalle = Cita::with(['servicio', 'odontologo', 'evaluacion'])
                 ->where('id_cita', $request->query('ver'))
                 ->where('id_paciente', session('paciente_id'))
                 ->first();

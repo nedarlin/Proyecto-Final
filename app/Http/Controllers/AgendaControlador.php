@@ -14,20 +14,34 @@ class AgendaControlador extends Controller
                 ->withErrors(['correo' => 'Inicia sesión como odontólogo para ver la agenda.']);
         }
 
+        // Con ?fecha=AAAA-MM-DD se muestra un solo día; sin fecha se muestran
+        // todas las citas separadas en hoy, próximas y pasadas.
         $fecha = $request->query('fecha');
         if (!$fecha || date('Y-m-d', strtotime($fecha)) !== $fecha) {
-            $fecha = date('Y-m-d');
+            $fecha = null;
         }
 
-        $citas = Cita::with(['paciente', 'servicio', 'pago'])
-            ->where('id_odontologo', session('odontologo_id'))
-            ->where('fecha', $fecha)
-            ->orderBy('hora')
-            ->get();
+        $hoy = date('Y-m-d');
+
+        $base = Cita::with(['paciente', 'servicio', 'pago'])
+            ->where('id_odontologo', session('odontologo_id'));
+
+        if ($fecha) {
+            return view('agenda.index', [
+                'fecha'     => $fecha,
+                'citas'     => (clone $base)->where('fecha', $fecha)->orderBy('hora')->get(),
+                'hoyCitas'  => null,
+                'proximas'  => null,
+                'pasadas'   => null,
+            ]);
+        }
 
         return view('agenda.index', [
-            'citas' => $citas,
-            'fecha' => $fecha,
+            'fecha'     => null,
+            'citas'     => null,
+            'hoyCitas'  => (clone $base)->where('fecha', $hoy)->orderBy('hora')->get(),
+            'proximas'  => (clone $base)->where('fecha', '>', $hoy)->orderBy('fecha')->orderBy('hora')->get(),
+            'pasadas'   => (clone $base)->where('fecha', '<', $hoy)->orderByDesc('fecha')->orderByDesc('hora')->get(),
         ]);
     }
     public function avanzar($id)

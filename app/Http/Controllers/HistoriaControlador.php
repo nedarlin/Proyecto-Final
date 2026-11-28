@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Cita;
 use App\Models\HistoriaClinica;
 use App\Models\Paciente;
 use Illuminate\Http\Request;
@@ -26,7 +27,18 @@ class HistoriaControlador extends Controller
                 ->get();
         }
 
-        return view('historias.index', ['q' => $q, 'pacientes' => $pacientes]);
+        $historial = Cita::with(['paciente.historiaClinica', 'servicio', 'odontologo'])
+            ->where('estado', 'Atendida')
+            ->orderByDesc('fecha')
+            ->orderByDesc('hora')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('historias.index', [
+            'q'         => $q,
+            'pacientes' => $pacientes,
+            'historial' => $historial,
+        ]);
     }
 
     public function ver($id)
